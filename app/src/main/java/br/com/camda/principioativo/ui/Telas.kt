@@ -247,6 +247,7 @@ fun TelaInicial(v: Vista, estado: Estado, vm: MainViewModel) {
         DialogoCadastroPa(
             produto = p,
             conhecidos = conhecidosTodos,
+            sugestao = remember(p, estado.snapshot) { estado.snapshot?.let { Consulta.sugestaoPa(it.pas, p) } },
             salvando = estado.salvando,
             erro = estado.aviso?.takeIf { !it.first }?.second,
             onSalvar = { pas, cat -> vm.salvarPa(p, pas, cat) { ok -> if (ok) vinculando = null } },
@@ -666,6 +667,7 @@ fun TelaDetalhe(chave: String, v: Vista, estado: Estado, vm: MainViewModel) {
         DialogoCadastroPa(
             produto = p,
             conhecidos = conhecidos,
+            sugestao = remember(p, estado.snapshot) { estado.snapshot?.let { Consulta.sugestaoPa(it.pas, p) } },
             salvando = estado.salvando,
             erro = estado.aviso?.takeIf { !it.first }?.second,
             onSalvar = { pas, cat -> vm.salvarPa(p, pas, cat) { ok -> if (ok) editando = null } },

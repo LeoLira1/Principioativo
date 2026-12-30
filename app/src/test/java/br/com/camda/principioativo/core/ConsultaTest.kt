@@ -79,8 +79,24 @@ class ConsultaTest {
     @Test fun matcherAchaPorNomeComTamanhoECaixa() {
         val m = PaMatcher(mapOf("ROUNDUP ORIGINAL MAIS" to "Glifosato"))
         assertEquals("Glifosato", m.lookup("roundup original mais 20L"))
-        assertEquals("Glifosato", m.lookup("ROUNDUP ORIGINAL MAIZ"))  // fuzzy
+        assertEquals("", m.lookup("ROUNDUP ORIGINAL MAIZ"))  // só parecido: não define o P.A.
         assertEquals("", m.lookup("FERTILIZANTE FOLIAR"))
+    }
+
+    @Test fun produtoSoParecidoFicaSemPaComSugestao() {
+        val pas = listOf(LinhaPa("INSETICIDA SPERTO 10KG", "Acetamiprido + Bifentrina", "INSETICIDAS"))
+        val ps = Consulta.montarProdutos(
+            Snapshot(
+                estoque = listOf(
+                    LinhaEstoque("901", "INSETICIDA SPERTO 10KG", "INSETICIDAS", 184.0),
+                    LinhaEstoque("902", "INSETICIDA PERITO 970 SG 10KG", "INSETICIDAS", 50.0),
+                ),
+                pas = pas, mapa = emptyList(), historico = emptyList(),
+            ),
+        )
+        assertEquals(listOf("902"), Consulta.agrupar(ps).semPa.map { it.codigo })
+        assertEquals(SugestaoPa("Acetamiprido + Bifentrina", "INSETICIDA SPERTO 10KG"), Consulta.sugestaoPa(pas, ps.first { it.codigo == "902" }))
+        assertEquals(null, Consulta.sugestaoPa(pas, ps.first { it.codigo == "901" }))
     }
 
     // ── grupo sem P.A. ──────────────────────────────────────────────────────

@@ -52,6 +52,7 @@ import br.com.camda.principioativo.core.PaMatcher
 import br.com.camda.principioativo.core.Produto
 import br.com.camda.principioativo.core.Consulta
 import br.com.camda.principioativo.core.Setor
+import br.com.camda.principioativo.core.SugestaoPa
 import br.com.camda.principioativo.core.ehClasseOficial
 import br.com.camda.principioativo.core.normaliza
 import br.com.camda.principioativo.core.normalizaCodigo
@@ -275,6 +276,7 @@ fun DialogoCadastroPa(
     erro: String?,
     onSalvar: (List<String>, String) -> Unit,
     onFechar: () -> Unit,
+    sugestao: SugestaoPa? = null,
 ) {
     val escolhidos = remember(produto) { mutableStateListOf<String>().apply { addAll(produto.pas) } }
     var digitado by rememberSaveable(produto.codigo) { mutableStateOf("") }
@@ -309,6 +311,17 @@ fun DialogoCadastroPa(
                 Spacer(Modifier.padding(4.dp))
                 if (escolhidos.isEmpty()) {
                     Text("Nenhum ainda. Mistura? Adicione um de cada vez.", color = Cores.label, fontSize = 12.sp)
+                    // nome parecido é só palpite: nada entra sem o toque do usuário
+                    if (sugestao != null) {
+                        Spacer(Modifier.padding(4.dp))
+                        Text(
+                            "💡 Parecido com ${sugestao.produto}, que é ${sugestao.pa}. Confirmar: se for o mesmo, toque aqui para usar.",
+                            color = Cores.warn, fontSize = 12.sp, lineHeight = 16.sp,
+                            modifier = Modifier.fillMaxWidth().clip(RaioLinha).background(Cores.surface2)
+                                .clickable(enabled = !salvando) { adicionar(sugestao.pa) }
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                        )
+                    }
                 } else {
                     LinhaEtiquetas {
                         escolhidos.toList().forEach { pa ->

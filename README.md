@@ -61,7 +61,7 @@ sem mexer no `estoque_mestre` nem na categoria do Protheus. Tabela ausente = nen
   localização do Mapa de Estoque e os outros P.A. das misturas como etiquetas (toque para abrir).
 - **Cadastro de P.A. de produto novo**: o produto que chega e não casa com a base aparece
   em **Sem P.A. cadastrado** → *Cadastrar P.A.* (com sugestões; misturas um ingrediente por
-  vez). Também dá para *Editar P.A.* em qualquer produto. Grava em `principios_ativos` do
+  vez). Nome parecido com outro cadastro vira só sugestão ("Parecido com X, que é Y. Confirmar"): nada entra sem o toque. Também dá para *Editar P.A.* em qualquer produto. Grava em `principios_ativos` do
   mesmo jeito que o dashboard (vale lá também). Precisa de token **com escrita**.
 - **Filtros** recolhíveis (estoque, embalagem, categoria) que atuam juntos e atualizam os gráficos.
 - Funciona offline com a última leitura salva. Layout de celular e de tablet.
@@ -85,7 +85,7 @@ mesmas regras de `extrair_litros`/`extrair_kg` do dashboard.
 | Dado | Tabela |
 |---|---|
 | Produto, código, categoria, estoque | `estoque_mestre` (`qtd_sistema`) |
-| P.A. | `principios_ativos`, casado por nome com o mesmo algoritmo da aba 🧬 do dashboard |
+| P.A. | `principios_ativos`, casado por nome com o mesmo algoritmo da aba 🧬 do dashboard. Nome só parecido nunca define o P.A. |
 | Classe da Loja Vet | `classificacao_vet` (por código) |
 | Exceção de setor | `setor_override` (por código; `fora_vet` tira da Loja Vet) |
 | Localização | `mapa_posicoes` + `mapa_produtos` / `mapa_produtos_codigos` (por código, fallback nome) |

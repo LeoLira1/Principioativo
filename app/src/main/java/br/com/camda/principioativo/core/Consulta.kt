@@ -108,6 +108,21 @@ object Consulta {
 
     private val RE_COD_PREFIXO = Regex("^\\s*[A-Z0-9\\-]{3,20}\\s*[-–]\\s*(.+)$", RegexOption.IGNORE_CASE)
 
+    /** Produto → P.A. do cadastro; a última linha de um mesmo produto vence (dict do Python). */
+    private fun mapaPas(pas: List<LinhaPa>): Map<String, String> {
+        val mapa = LinkedHashMap<String, String>()
+        for (p in pas) {
+            val k = p.produto.trim().uppercase(Locale.ROOT)
+            val v = p.principioAtivo.trim()
+            if (k.isNotEmpty() && v.isNotEmpty()) mapa[k] = v
+        }
+        return mapa
+    }
+
+    /** Sugestão (só para confirmar no cadastro) para um produto sem P.A.; null se não há nome parecido. */
+    fun sugestaoPa(pas: List<LinhaPa>, p: Produto): SugestaoPa? =
+        if (p.pas.isNotEmpty()) null else PaMatcher(mapaPas(pas)).sugerir(p.nome)
+
     /**
      * Monta a lista de produtos enriquecida. Repete as limpezas da aba 🧬 do
      * dashboard: ignora produtos da lista negra e descarta linhas AUTO_ cujo
@@ -127,9 +142,8 @@ object Consulta {
             nome in nomesComCodigoReal || (semCod != null && semCod in nomesComCodigoReal)
         }
 
-        // Banco tem prioridade; a última linha de um mesmo produto vence (dict do Python).
-        val mapa = LinkedHashMap<String, String>()
-        // categoria gravada no cadastro de P.A. (só pelo nome do produto, nunca por semelhança)
+        val mapa = mapaPas(snap.pas)
+        // categoria gravada no cadastro de P.A. (só pelo nome exato do produto)
         val catPorNome = HashMap<String, String>()
         val cadastrados = HashSet<String>()
         for (p in snap.pas) {
@@ -137,8 +151,6 @@ object Consulta {
             if (k.isEmpty()) continue
             val n = normaliza(k)
             cadastrados += n
-            val v = p.principioAtivo.trim()
-            if (v.isNotEmpty()) mapa[k] = v
             val c = p.categoria.trim()
             if (c.isNotEmpty() && !c.equals("nan", ignoreCase = true)) catPorNome[n] = c
         }
