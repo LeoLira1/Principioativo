@@ -8,16 +8,19 @@ import java.util.Locale
  * mostrar exatamente o mesmo P.A. que a aba 🧬 do dashboard.
  *
  * Etapas: nome exato → normalizado → contém chave do catálogo → sem tamanho →
- * contém chave sem tamanho → (≥5 chars) chave contém o nome → fuzzy 0,72
- * sobre o [miolo] do nome (sem tamanho nem "INJETAVEL/FRASCO/POUR ON…").
+ * contém chave sem tamanho → (≥5 chars) chave contém o nome.
+ * Nome só parecido NUNCA define o P.A. (PERITO não é SPERTO): vira [sugerir], para confirmar.
  *
  * @param mapa produto (MAIÚSCULAS) → texto do P.A., na ordem de inserção.
  */
+/** Cadastro de nome parecido: só palpite para o usuário confirmar, nunca o P.A. do produto. */
+data class SugestaoPa(val pa: String, val produto: String)
+
 class PaMatcher(mapa: Map<String, String>) {
     private val exato = LinkedHashMap<String, String>()
     private val porNorm = LinkedHashMap<String, String>()
     private val porSemTam = LinkedHashMap<String, String>()
-    private val porMiolo = LinkedHashMap<String, String>()
+    private val porMiolo = LinkedHashMap<String, SugestaoPa>()
     private val chavesNorm: List<String>
     private val chavesSemTam: List<String>
 
@@ -28,7 +31,7 @@ class PaMatcher(mapa: Map<String, String>) {
             val n = normaliza(ku)
             porNorm[n] = v
             porSemTam[semTamanho(n)] = v
-            miolo(n).takeIf { it.isNotEmpty() }?.let { porMiolo[it] = v }
+            miolo(n).takeIf { it.isNotEmpty() }?.let { porMiolo[it] = SugestaoPa(v, ku) }
         }
         chavesNorm = porNorm.keys.sortedByDescending { it.length }
         chavesSemTam = porSemTam.keys.sortedByDescending { it.length }
@@ -50,10 +53,18 @@ class PaMatcher(mapa: Map<String, String>) {
             chavesNorm.firstOrNull { it.contains(n) }?.let { return porNorm.getValue(it) }
             chavesSemTam.firstOrNull { it.contains(s) }?.let { return porSemTam.getValue(it) }
         }
-        // só o miolo entra na semelhança; nome só de palavras genéricas não casa por fuzzy
-        val m = miolo(n)
-        if (m.isNotEmpty()) Difflib.closestMatch(m, porMiolo.keys, 0.72)?.let { return porMiolo.getValue(it) }
+        // para aqui de propósito: nome parecido só entra em [sugerir]
         return ""
+    }
+
+    /**
+     * Para produto sem P.A.: o cadastro de nome mais parecido (corte 0,72 sobre o [miolo],
+     * sem tamanho nem "INJETAVEL/FRASCO/POUR ON…"). null se já tem P.A. ou nada é parecido.
+     */
+    fun sugerir(nome: String): SugestaoPa? {
+        val m = miolo(normaliza(nome.trim().uppercase(Locale.ROOT)))
+        if (m.isEmpty() || lookup(nome).isNotEmpty()) return null
+        return Difflib.closestMatch(m, porMiolo.keys, 0.72)?.let { porMiolo.getValue(it) }
     }
 
     companion object {
